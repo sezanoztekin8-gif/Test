@@ -1,0 +1,312 @@
+# ============================================================================
+#  AI Router sağlayıcı listesi
+#
+#  Her [[provider]] bir yapay zeka servisidir. Aynı "capability" (yetenek)
+#  altındaki sağlayıcılar "priority" değerine göre (küçük = önce) denenir.
+#  Biri limit / kredi / kota hatası verirse otomatik olarak beklemeye alınır
+#  ve sıradakine geçilir. Bekleme süresi dolunca tekrar kullanılır.
+#
+#  Anahtarı (key_env) tanımlı olmayan sağlayıcılar sessizce atlanır.
+#  Yani sadece elinde olan anahtarları .env dosyasına koyman yeterli.
+#
+#  Yetenekler: text, image, video, tts, music, sfx, stt
+#  Model adları zamanla değişir; çalışmayan olursa buradan güncelle.
+# ============================================================================
+
+[settings]
+quota_cooldown = 3600   # limiti dolan sağlayıcı 1 saat atlanır (Retry-After varsa o kullanılır)
+error_cooldown = 60     # geçici hata alan sağlayıcı 1 dakika atlanır
+auth_cooldown  = 86400  # anahtarı geçersiz olan 1 gün atlanır
+max_attempts   = 0      # 0 = zincirin sonuna kadar dene
+
+# ----------------------------------------------------------------- METİN
+
+# OpenRouter'daki TÜM ücretsiz modeller (çalışma anında otomatik listelenir)
+[[provider]]
+id = "openrouter-free"
+capability = "text"
+type = "openrouter_catalog"
+filter = ":free"
+key_env = "OPENROUTER_API_KEY"
+priority = 10
+
+[[provider]]
+id = "groq-llama"
+capability = "text"
+type = "openai_chat"
+base_url = "https://api.groq.com/openai/v1"
+model = "llama-3.3-70b-versatile"
+key_env = "GROQ_API_KEY"
+priority = 20
+
+[[provider]]
+id = "gemini-flash"
+capability = "text"
+type = "openai_chat"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai"
+model = "gemini-2.5-flash"
+key_env = "GEMINI_API_KEY"
+priority = 20
+
+[[provider]]
+id = "mistral-small"
+capability = "text"
+type = "openai_chat"
+base_url = "https://api.mistral.ai/v1"
+model = "mistral-small-latest"
+key_env = "MISTRAL_API_KEY"
+priority = 25
+
+[[provider]]
+id = "deepseek-chat"
+capability = "text"
+type = "openai_chat"
+base_url = "https://api.deepseek.com/v1"
+model = "deepseek-chat"
+key_env = "DEEPSEEK_API_KEY"
+priority = 30
+
+[[provider]]
+id = "together-llama"
+capability = "text"
+type = "openai_chat"
+base_url = "https://api.together.xyz/v1"
+model = "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+key_env = "TOGETHER_API_KEY"
+priority = 30
+
+[[provider]]
+id = "openai-mini"
+capability = "text"
+type = "openai_chat"
+base_url = "https://api.openai.com/v1"
+model = "gpt-4o-mini"
+key_env = "OPENAI_API_KEY"
+priority = 40
+
+[[provider]]
+id = "claude-sonnet"
+capability = "text"
+type = "openai_chat"
+base_url = "https://api.anthropic.com/v1"
+model = "claude-sonnet-5-5"
+key_env = "ANTHROPIC_API_KEY"
+priority = 40
+
+# OpenRouter'daki TÜM ücretli modeller (300+). Ücretsizler bitince son çare.
+[[provider]]
+id = "openrouter-all"
+capability = "text"
+type = "openrouter_catalog"
+exclude = [":free"]
+key_env = "OPENROUTER_API_KEY"
+priority = 90
+
+# ----------------------------------------------------------------- GÖRSEL
+
+[[provider]]
+id = "fal-flux-schnell"
+capability = "image"
+type = "fal"
+model = "fal-ai/flux/schnell"
+input = { prompt = "{prompt}" }
+key_env = "FAL_KEY"
+priority = 10
+
+[[provider]]
+id = "replicate-flux-schnell"
+capability = "image"
+type = "replicate"
+model = "black-forest-labs/flux-schnell"
+input = { prompt = "{prompt}" }
+key_env = "REPLICATE_API_TOKEN"
+priority = 20
+
+[[provider]]
+id = "fal-flux-dev"
+capability = "image"
+type = "fal"
+model = "fal-ai/flux/dev"
+input = { prompt = "{prompt}" }
+key_env = "FAL_KEY"
+priority = 30
+
+[[provider]]
+id = "together-flux"
+capability = "image"
+type = "openai_image"
+base_url = "https://api.together.xyz/v1"
+model = "black-forest-labs/FLUX.1-schnell"
+key_env = "TOGETHER_API_KEY"
+priority = 30
+
+[[provider]]
+id = "openai-image"
+capability = "image"
+type = "openai_image"
+base_url = "https://api.openai.com/v1"
+model = "gpt-image-1"
+key_env = "OPENAI_API_KEY"
+priority = 40
+
+# ----------------------------------------------------------------- VİDEO
+# Yazıdan video (görsel verilmezse)
+
+[[provider]]
+id = "fal-kling-t2v"
+capability = "video"
+type = "fal"
+model = "fal-ai/kling-video/v1.6/standard/text-to-video"
+input = { prompt = "{prompt}", duration = "{duration}" }
+rejects = ["image_url"]
+key_env = "FAL_KEY"
+priority = 10
+
+[[provider]]
+id = "fal-minimax-t2v"
+capability = "video"
+type = "fal"
+model = "fal-ai/minimax/video-01"
+input = { prompt = "{prompt}" }
+rejects = ["image_url"]
+key_env = "FAL_KEY"
+priority = 20
+
+[[provider]]
+id = "replicate-minimax-t2v"
+capability = "video"
+type = "replicate"
+model = "minimax/video-01"
+input = { prompt = "{prompt}" }
+rejects = ["image_url"]
+key_env = "REPLICATE_API_TOKEN"
+priority = 30
+
+[[provider]]
+id = "fal-ltx-t2v"
+capability = "video"
+type = "fal"
+model = "fal-ai/ltx-video"
+input = { prompt = "{prompt}" }
+rejects = ["image_url"]
+key_env = "FAL_KEY"
+priority = 40
+
+# Görselden video (--image verilirse)
+
+[[provider]]
+id = "fal-kling-i2v"
+capability = "video"
+type = "fal"
+model = "fal-ai/kling-video/v1.6/standard/image-to-video"
+input = { prompt = "{prompt}", image_url = "{image_url}", duration = "{duration}" }
+requires = ["image_url"]
+key_env = "FAL_KEY"
+priority = 10
+
+[[provider]]
+id = "fal-minimax-i2v"
+capability = "video"
+type = "fal"
+model = "fal-ai/minimax/video-01/image-to-video"
+input = { prompt = "{prompt}", image_url = "{image_url}" }
+requires = ["image_url"]
+key_env = "FAL_KEY"
+priority = 20
+
+[[provider]]
+id = "replicate-minimax-i2v"
+capability = "video"
+type = "replicate"
+model = "minimax/video-01"
+input = { prompt = "{prompt}", first_frame_image = "{image_url}" }
+requires = ["image_url"]
+key_env = "REPLICATE_API_TOKEN"
+priority = 30
+
+# ----------------------------------------------------------------- SESLENDİRME (TTS)
+
+[[provider]]
+id = "elevenlabs-tts"
+capability = "tts"
+type = "elevenlabs_tts"
+model = "eleven_multilingual_v2"   # Türkçe destekler
+key_env = "ELEVENLABS_API_KEY"
+priority = 10
+
+[[provider]]
+id = "openai-tts"
+capability = "tts"
+type = "openai_tts"
+base_url = "https://api.openai.com/v1"
+model = "gpt-4o-mini-tts"
+voice = "alloy"
+key_env = "OPENAI_API_KEY"
+priority = 20
+
+[[provider]]
+id = "fal-kokoro-tts"
+capability = "tts"
+type = "fal"
+model = "fal-ai/kokoro/american-english"
+input = { prompt = "{text}" }
+key_env = "FAL_KEY"
+priority = 30
+
+# ----------------------------------------------------------------- MÜZİK
+
+[[provider]]
+id = "fal-stable-audio"
+capability = "music"
+type = "fal"
+model = "fal-ai/stable-audio"
+input = { prompt = "{prompt}", seconds_total = "{duration}" }
+key_env = "FAL_KEY"
+priority = 10
+
+[[provider]]
+id = "replicate-musicgen"
+capability = "music"
+type = "replicate"
+model = "meta/musicgen"
+input = { prompt = "{prompt}", duration = "{duration}" }
+key_env = "REPLICATE_API_TOKEN"
+priority = 20
+
+# ----------------------------------------------------------------- SES EFEKTİ
+
+[[provider]]
+id = "elevenlabs-sfx"
+capability = "sfx"
+type = "elevenlabs_sfx"
+key_env = "ELEVENLABS_API_KEY"
+priority = 10
+
+[[provider]]
+id = "fal-stable-audio-sfx"
+capability = "sfx"
+type = "fal"
+model = "fal-ai/stable-audio"
+input = { prompt = "{prompt}", seconds_total = "{duration}" }
+key_env = "FAL_KEY"
+priority = 20
+
+# ----------------------------------------------------------------- YAZIYA ÇEVİRME (STT)
+
+[[provider]]
+id = "groq-whisper"
+capability = "stt"
+type = "openai_stt"
+base_url = "https://api.groq.com/openai/v1"
+model = "whisper-large-v3"
+key_env = "GROQ_API_KEY"
+priority = 10
+
+[[provider]]
+id = "openai-whisper"
+capability = "stt"
+type = "openai_stt"
+base_url = "https://api.openai.com/v1"
+model = "whisper-1"
+key_env = "OPENAI_API_KEY"
+priority = 20
